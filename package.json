@@ -29,7 +29,7 @@
     "@nestjs/platform-express": "^12.7.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "axios": "^1.21.0",
+    "axios": "^1.22.0",
     "helmet": "^8.3.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
