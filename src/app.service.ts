@@ -67,7 +67,7 @@ export class AppService {
 
       if (!cloudflareApiDnsRecord) {
         // noinspection ExceptionCaughtLocallyJS
-        throw new Error('No matching Cloudflare API zone found');
+        throw new Error('No matching Cloudflare API DNS record found');
       }
 
       console.log('API: Record ' + cloudflareApiDnsRecord.name + ' has id ' + cloudflareApiDnsRecord.id);

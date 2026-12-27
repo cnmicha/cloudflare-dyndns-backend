@@ -111,14 +111,16 @@ describe('AppService', () => {
     });
 
     it.each([
-      ['the zone does not exist', [], [apiRecord]],
-      ['the record does not exist', [zone], []],
-      ['only a record of another type exists', [zone], [{ ...apiRecord, type: 'AAAA' }]],
-    ])('fails and marks the update as unsuccessful if %s', async (_name, zones, records) => {
+      ['the zone does not exist', [], [apiRecord], 'zone'],
+      ['the record does not exist', [zone], [], 'DNS record'],
+      ['only a record of another type exists', [zone], [{ ...apiRecord, type: 'AAAA' }], 'DNS record'],
+    ])('fails and marks the update as unsuccessful if %s', async (_name, zones, records, missing) => {
       mockGet(zones, records);
       const patch = vi.spyOn(axios, 'patch');
 
-      await expect(service.updateRecordIpAddress(record, '198.51.100.2')).rejects.toThrow('No matching Cloudflare API');
+      await expect(service.updateRecordIpAddress(record, '198.51.100.2')).rejects.toThrow(
+        `No matching Cloudflare API ${missing} found`,
+      );
 
       expect(patch).not.toHaveBeenCalled();
       expect(updateFirst).toHaveBeenCalledExactlyOnceWith({ lastUpdateWasSuccessful: false });
