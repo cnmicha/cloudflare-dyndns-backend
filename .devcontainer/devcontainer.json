@@ -18,8 +18,10 @@
 
 	// The database port is published on the host's loopback, which is reachable from here via host.docker.internal.
 	// This overrides DATABASE_URL from .env, which uses localhost for running outside the dev container.
+	// PATH additionally includes the project's node_modules/.bin, so `prisma` etc. work without `npx`.
 	"remoteEnv": {
-		"DATABASE_URL": "postgresql://postgres:postgres@host.docker.internal:5432/cloudflare-dyndns?schema=public"
+		"DATABASE_URL": "postgresql://postgres:postgres@host.docker.internal:5432/cloudflare-dyndns?schema=public",
+		"PATH": "${containerWorkspaceFolder}/node_modules/.bin:${containerEnv:PATH}"
 	},
 
 	"runArgs": [

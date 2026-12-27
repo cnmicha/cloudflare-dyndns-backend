@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { CloudflareDnsRecord } from './prisma/generated/client';
 import { PrismaService } from './prisma/prisma.service';
 import axios from 'axios';
-import { CloudflareDnsRecordWithCloudflareDnsZone } from './prisma/additionalTypes';
+import { CloudflareDnsRecord, CloudflareDnsRecordWithCloudflareDnsZone } from './prisma/additionalTypes';
 import { CloudflareDnsRecordClientInfo } from './types';
 
 const CLOUDFLARE_API_URL = 'https://api.cloudflare.com/client/v4';
@@ -12,14 +11,9 @@ export class AppService {
   constructor(private readonly prisma: PrismaService) {}
 
   async notifyRecordIpAddress(record: CloudflareDnsRecord, currentIpAddress: string) {
-    await this.prisma.cloudflareDnsRecord.update({
-      where: {
-        id: record.id,
-      },
-      data: {
-        lastIpAddress: currentIpAddress,
-        lastIpAddressTimestamp: new Date(),
-      },
+    await this.prisma.orm.CloudflareDnsRecord.where({ id: record.id }).updateFirst({
+      lastIpAddress: currentIpAddress,
+      lastIpAddressTimestamp: new Date(),
     });
   }
 
@@ -73,7 +67,7 @@ export class AppService {
 
       if (!cloudflareApiDnsRecord) {
         // noinspection ExceptionCaughtLocallyJS
-        throw new Error('No matching Cloudflare API zone found');
+        throw new Error('No matching Cloudflare API DNS record found');
       }
 
       console.log('API: Record ' + cloudflareApiDnsRecord.name + ' has id ' + cloudflareApiDnsRecord.id);
@@ -100,14 +94,7 @@ export class AppService {
     );*/
       console.log('Cloudflare DNS record update successful');
 
-      await this.prisma.cloudflareDnsRecord.update({
-        where: {
-          id: record.id,
-        },
-        data: {
-          lastUpdateWasSuccessful: true,
-        },
-      });
+      await this.prisma.orm.CloudflareDnsRecord.where({ id: record.id }).updateFirst({ lastUpdateWasSuccessful: true });
 
       return {
         name: cloudflareApiDnsRecord.name,
@@ -117,14 +104,15 @@ export class AppService {
         ttl: cloudflareApiDnsRecord.ttl,
       };
     } catch (err) {
-      await this.prisma.cloudflareDnsRecord.update({
-        where: {
-          id: record.id,
-        },
-        data: {
-          lastUpdateWasSuccessful: false,
-        },
+      await this.prisma.orm.CloudflareDnsRecord.where({ id: record.id }).updateFirst({
+        lastUpdateWasSuccessful: false,
       });
+
+      // Axios errors carry the request headers, including the authToken, and Nest logs unhandled errors in full
+      if (axios.isAxiosError(err)) {
+        const apiErrors = JSON.stringify(err.response?.data?.errors ?? []);
+        throw new Error(`Cloudflare API request failed: ${err.message} ${apiErrors}`);
+      }
 
       throw err;
     }

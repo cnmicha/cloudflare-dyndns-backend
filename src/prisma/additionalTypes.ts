@@ -1,5 +1,10 @@
-import { CloudflareDnsRecord, CloudflareDnsZone } from './generated/client';
+import type { Scalars, Shape } from '@prisma/orm-postgres/components/runtime';
+import type { Models } from './contract.d';
 
-export interface CloudflareDnsRecordWithCloudflareDnsZone extends CloudflareDnsRecord {
-  cloudflareDnsZone: CloudflareDnsZone;
-}
+export type CloudflareDnsRecord = Scalars<Models.public_CloudflareDnsRecord>;
+export type CloudflareDnsZone = Scalars<Models.public_CloudflareDnsZone>;
+
+export type CloudflareDnsRecordWithCloudflareDnsZone = Shape<
+  Models.public_CloudflareDnsRecord,
+  { '+': 'cloudflareDnsZone' }
+>;

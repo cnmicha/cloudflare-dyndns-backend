@@ -12,3 +12,9 @@ dist
 coverage
 *.tsbuildinfo
 /src/prisma/generated
+
+# Agent skills synced from the installed Prisma packages by `prisma skills sync`
+/.agents/skills
+/.claude/skills
+/.cursor/skills
+/.devin/skills

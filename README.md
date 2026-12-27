@@ -85,7 +85,8 @@ $ npm run start:prod
 Create a `.env` file and fill in the value for `DATABASE_URL`. To use the local development database
 started via Docker, copy `.env.example` to `.env`.
 
-The database connection URL is configured in `prisma.config.ts` and read from `DATABASE_URL`.
+The database connection URL is configured in `prisma.config.ts` and read from `DATABASE_URL`. The data contract (the
+database schema) is `src/prisma/contract.prisma`.
 
 In the dev container, the database is started with the host's Docker (Docker-outside-of-Docker) and `DATABASE_URL`
 is preset to reach it via `host.docker.internal`, so no `.env` is needed there.
@@ -94,12 +95,9 @@ is preset to reach it via `host.docker.internal`, so no `.env` is needed there.
 # Install dependencies
 $ npm install
 
-# Generate the Prisma client (required after install and after schema changes)
-$ npx prisma generate
-
 # Start the local development database (PostgreSQL in Docker, bound to localhost only), then apply migrations
 $ npm run db:up
-$ npx prisma migrate deploy
+$ npx prisma db migrate
 
 # Stop the local development database (data is kept)
 $ npm run db:down
@@ -107,17 +105,24 @@ $ npm run db:down
 # Wipe the local development database and recreate it with all migrations applied
 $ npm run db:reset
 
-# Format the Prisma schema file
-$ npx prisma format
+# Format the data contract file
+$ npx prisma contract format
 
-# Push the database schema reflected in code to the database
-$ npx prisma db push
+# After editing src/prisma/contract.prisma: re-emit contract.json and contract.d.ts (commit both)
+$ npx prisma contract emit
 
-# Create a migration from changes in the Prisma schema file
-$ npx prisma migrate dev
+# Move the local development database to the contract without writing a migration
+$ npx prisma db update
 
-# Reset the database to undo manual changes or changes from $ db push
-$ npx prisma migrate reset
+# Plan a migration from the changes in the data contract, then review and apply it
+$ npx prisma migration plan --name <name>
+$ npx prisma db migrate
+
+# Check that the database matches the contract
+$ npx prisma db verify
+
+# Optional: sync Prisma's instructions for AI coding agents into the agent folders, e.g. after setting up the IDE or upgrading Prisma
+$ npx prisma skills sync
 
 # Run the application
 $ npm run start
