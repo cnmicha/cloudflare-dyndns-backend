@@ -1,0 +1,267 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.CloudflareDnsRecord",
+    "label": "Create table \"CloudflareDnsRecord\"",
+    "summary": "Creates table \"CloudflareDnsRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CloudflareDnsRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CloudflareDnsRecord\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CloudflareDnsRecord\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CloudflareDnsRecord\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CloudflareDnsRecord\"",
+        "sql": "CREATE TABLE \"public\".\"CloudflareDnsRecord\" (\n  \"authKey\" character varying(64) NOT NULL,\n  \"cloudflareDnsZoneId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"lastIpAddress\" character varying(45),\n  \"lastIpAddressTimestamp\" timestamp(3),\n  \"lastUpdateWasSuccessful\" bool,\n  \"name\" character varying(255) NOT NULL,\n  \"type\" character varying(8) NOT NULL,\n  CONSTRAINT \"CloudflareDnsRecord_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CloudflareDnsRecord\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CloudflareDnsRecord\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CloudflareDnsRecord\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.CloudflareDnsZone",
+    "label": "Create table \"CloudflareDnsZone\"",
+    "summary": "Creates table \"CloudflareDnsZone\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CloudflareDnsZone"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CloudflareDnsZone\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CloudflareDnsZone\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CloudflareDnsZone\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CloudflareDnsZone\"",
+        "sql": "CREATE TABLE \"public\".\"CloudflareDnsZone\" (\n  \"authToken\" character varying(255) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"name\" character varying(255) NOT NULL,\n  CONSTRAINT \"CloudflareDnsZone_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CloudflareDnsZone\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CloudflareDnsZone\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CloudflareDnsZone\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.CloudflareDnsRecord.CloudflareDnsRecord_name_type_key",
+    "label": "Create index \"CloudflareDnsRecord_name_type_key\" on \"CloudflareDnsRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CloudflareDnsRecord_name_type_key",
+        "table": "CloudflareDnsRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CloudflareDnsRecord_name_type_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CloudflareDnsRecord_name_type_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CloudflareDnsRecord_name_type_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CloudflareDnsRecord_name_type_key\"",
+        "sql": "CREATE UNIQUE INDEX \"CloudflareDnsRecord_name_type_key\" ON \"public\".\"CloudflareDnsRecord\" (\"name\", \"type\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CloudflareDnsRecord_name_type_key\" exists on \"CloudflareDnsRecord\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CloudflareDnsRecord_name_type_key\"",
+          "i",
+          "I",
+          "\"public\".\"CloudflareDnsRecord\"",
+          "btree",
+          "[\"name\",\"type\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CloudflareDnsZone.CloudflareDnsZone_name_key",
+    "label": "Create index \"CloudflareDnsZone_name_key\" on \"CloudflareDnsZone\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CloudflareDnsZone_name_key",
+        "table": "CloudflareDnsZone"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CloudflareDnsZone_name_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CloudflareDnsZone_name_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CloudflareDnsZone_name_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CloudflareDnsZone_name_key\"",
+        "sql": "CREATE UNIQUE INDEX \"CloudflareDnsZone_name_key\" ON \"public\".\"CloudflareDnsZone\" (\"name\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CloudflareDnsZone_name_key\" exists on \"CloudflareDnsZone\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CloudflareDnsZone_name_key\"",
+          "i",
+          "I",
+          "\"public\".\"CloudflareDnsZone\"",
+          "btree",
+          "[\"name\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CloudflareDnsRecord.CloudflareDnsRecord_cloudflareDnsZoneId_fkey",
+    "label": "Add foreign key \"CloudflareDnsRecord_cloudflareDnsZoneId_fkey\" on \"CloudflareDnsRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CloudflareDnsRecord_cloudflareDnsZoneId_fkey",
+        "table": "CloudflareDnsRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CloudflareDnsRecord_cloudflareDnsZoneId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CloudflareDnsRecord_cloudflareDnsZoneId_fkey",
+          "public",
+          "\"public\".\"CloudflareDnsRecord\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CloudflareDnsRecord_cloudflareDnsZoneId_fkey\" on \"CloudflareDnsRecord\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CloudflareDnsRecord_cloudflareDnsZoneId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CloudflareDnsRecord\"\nADD CONSTRAINT \"CloudflareDnsRecord_cloudflareDnsZoneId_fkey\"\nFOREIGN KEY (\"cloudflareDnsZoneId\")\nREFERENCES \"public\".\"CloudflareDnsZone\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CloudflareDnsRecord_cloudflareDnsZoneId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CloudflareDnsRecord_cloudflareDnsZoneId_fkey",
+          "public",
+          "\"public\".\"CloudflareDnsRecord\"",
+          "f",
+          "[\"cloudflareDnsZoneId\"]",
+          "\"public\".\"CloudflareDnsZone\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  }
+]

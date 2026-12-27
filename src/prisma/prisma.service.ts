@@ -1,23 +1,15 @@
-import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
-import { PrismaClient } from './generated/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { db } from './db';
 
 @Injectable()
-export class PrismaService
-  extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
-{
-  constructor() {
-    super({
-      adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-    });
-  }
+export class PrismaService implements OnModuleDestroy {
+  readonly db = db;
 
-  async onModuleInit() {
-    await this.$connect();
+  get orm() {
+    return this.db.orm.public;
   }
 
   async onModuleDestroy() {
-    await this.$disconnect();
+    await this.db.close();
   }
 }

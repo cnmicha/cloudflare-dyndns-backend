@@ -4,7 +4,10 @@ import { PrismaService } from './prisma/prisma.service';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService, private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly appService: AppService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   @Put('record/:id/updateIpAddress')
   async putRecordIpAddress(@Param('id') id: string, @Req() req) {
@@ -21,10 +24,9 @@ export class AppController {
   }
 
   async updateRecordIpAddress(id: string, apiKey: string, clientIpAddress: string) {
-    const record = await this.prisma.cloudflareDnsRecord.findUnique({
-      where: { id: Number(id) },
-      include: { cloudflareDnsZone: true },
-    });
+    const record = await this.prisma.orm.CloudflareDnsRecord.where({ id: Number(id) })
+      .include('cloudflareDnsZone')
+      .first();
     console.log('Got record: ' + JSON.stringify(record));
 
     if (!record) {

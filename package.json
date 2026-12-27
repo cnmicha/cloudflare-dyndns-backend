@@ -12,7 +12,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "prisma migrate deploy && node dist/main",
+    "start:prod": "prisma db migrate && node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -21,20 +21,26 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.mts",
     "db:up": "docker compose -f docker-compose.dev.yml up -d --wait",
     "db:down": "docker compose -f docker-compose.dev.yml down",
-    "db:reset": "docker compose -f docker-compose.dev.yml down -v && npm run db:up && prisma migrate deploy"
+    "db:reset": "docker compose -f docker-compose.dev.yml down -v && npm run db:up && prisma db migrate"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.7.2",
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
+    "@prisma/orm-family-sql": "^8.0.1",
+    "@prisma/orm-framework": "^8.0.1",
+    "@prisma/orm-postgres": "^8.0.1",
+    "@prisma/orm-target-postgres": "^8.0.1",
+    "@prisma/orm-toolchain": "^8.0.1",
     "axios": "^1.23.0",
+    "dotenv": "^18.0.10",
     "helmet": "^8.3.0",
     "pg": "^8.23.1",
+    "prisma": "^8.0.1",
     "reflect-metadata": "^0.2.2",
     "rimraf": "^6.1.5",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "temporal-polyfill": "^1.0.9"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.1.0",
@@ -42,6 +48,7 @@
     "@nestjs/testing": "^12.3.2",
     "@types/express": "^5.0.0",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.77.0",
@@ -50,7 +57,6 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.2.3",
     "prettier": "^3.10.3",
-    "prisma": "^8.0.1",
     "supertest": "^7.3.2",
     "ts-loader": "^9.6.2",
     "ts-node": "^10.9.2",
@@ -60,9 +66,5 @@
   },
   "overrides": {
     "multer": "^2.5.0"
-  },
-  "allowScripts": {
-    "@prisma/engines@7.10.1": true,
-    "prisma@7.10.1": true
   }
 }

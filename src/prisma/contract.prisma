@@ -1,0 +1,29 @@
+// use prisma-8
+
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model CloudflareDnsZone {
+  id                   Int                                   @id(map: "CloudflareDnsZone_pkey") @default(autoincrement())
+  name                 String(storage: varchar, length: 255)
+  authToken            String(storage: varchar, length: 255)
+  cloudflareDnsRecords CloudflareDnsRecord[]
+
+  @@index([name], map: "CloudflareDnsZone_name_key", unique: true)
+}
+
+model CloudflareDnsRecord {
+  id                      Int                                   @id(map: "CloudflareDnsRecord_pkey") @default(autoincrement())
+  cloudflareDnsZoneId     Int
+  name                    String(storage: varchar, length: 255)
+  type                    String(storage: varchar, length: 8)
+  lastIpAddress           String(storage: varchar, length: 45)?
+  lastIpAddressTimestamp  DateTime(storage: timestamp)?
+  lastUpdateWasSuccessful Boolean?
+  authKey                 String(storage: varchar, length: 64)
+  cloudflareDnsZone       CloudflareDnsZone                     @relation(fields: [cloudflareDnsZoneId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "CloudflareDnsRecord_cloudflareDnsZoneId_fkey", index: false)
+
+  @@index([name, type], map: "CloudflareDnsRecord_name_type_key", unique: true)
+}
