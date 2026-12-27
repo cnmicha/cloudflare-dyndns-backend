@@ -27,7 +27,8 @@ export class AppController {
     const record = await this.prisma.orm.CloudflareDnsRecord.where({ id: Number(id) })
       .include('cloudflareDnsZone')
       .first();
-    console.log('Got record: ' + JSON.stringify(record));
+    // Don't log the whole record: it contains the record's authKey and the zone's Cloudflare authToken
+    console.log('Got record: ' + JSON.stringify(record && { id: record.id, name: record.name, type: record.type }));
 
     if (!record) {
       throw new NotFoundException();

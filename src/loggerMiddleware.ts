@@ -11,8 +11,10 @@ export class LoggerMiddleware implements NestMiddleware {
 
     const { ip, method, originalUrl } = request;
     const userAgent = request.get('user-agent') || '';
+    // The query string can contain the apiKey
+    const url = originalUrl.replace(/\?.*/, '?[REDACTED]');
 
-    this.logger.log(`${requestId} [START] ${method} ${originalUrl} - ${userAgent} - ${ip}`);
+    this.logger.log(`${requestId} [START] ${method} ${url} - ${userAgent} - ${ip}`);
 
     response.on('finish', () => {
       const { statusCode } = response;

@@ -67,6 +67,16 @@ describe('AppController', () => {
       expect(include).toHaveBeenCalledWith('cloudflareDnsZone');
     });
 
+    it('does not log the auth key or the auth token', async () => {
+      first.mockResolvedValue({ ...record, cloudflareDnsZone: { authToken: 'zone-token' } });
+
+      await update();
+
+      const logged = vi.mocked(console.log).mock.calls.join('\n');
+      expect(logged).not.toContain('record-key');
+      expect(logged).not.toContain('zone-token');
+    });
+
     it('throws NotFoundException for an unknown record', async () => {
       first.mockResolvedValue(null);
 

@@ -1,4 +1,5 @@
-import axios from 'axios';
+import { inspect } from 'node:util';
+import axios, { AxiosError, AxiosHeaders } from 'axios';
 import { AppService } from './app.service';
 
 const API = 'https://api.cloudflare.com/client/v4';
@@ -120,6 +121,26 @@ describe('AppService', () => {
       await expect(service.updateRecordIpAddress(record, '198.51.100.2')).rejects.toThrow('No matching Cloudflare API');
 
       expect(patch).not.toHaveBeenCalled();
+      expect(updateFirst).toHaveBeenCalledExactlyOnceWith({ lastUpdateWasSuccessful: false });
+    });
+
+    it('does not leak the auth token through Axios errors', async () => {
+      const config = { headers: new AxiosHeaders(headers) };
+      const response = {
+        status: 403,
+        statusText: 'Forbidden',
+        headers: {},
+        config,
+        data: { errors: [{ code: 9109 }] },
+      };
+      vi.spyOn(axios, 'get').mockRejectedValue(
+        new AxiosError('Request failed with status code 403', 'ERR_BAD_REQUEST', config, {}, response),
+      );
+
+      const error = await service.updateRecordIpAddress(record, '198.51.100.2').catch((e) => e);
+
+      expect(error.message).toBe('Cloudflare API request failed: Request failed with status code 403 [{"code":9109}]');
+      expect(inspect(error, { depth: Infinity })).not.toContain('zone-token');
       expect(updateFirst).toHaveBeenCalledExactlyOnceWith({ lastUpdateWasSuccessful: false });
     });
 

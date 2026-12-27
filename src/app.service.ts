@@ -108,6 +108,12 @@ export class AppService {
         lastUpdateWasSuccessful: false,
       });
 
+      // Axios errors carry the request headers, including the authToken, and Nest logs unhandled errors in full
+      if (axios.isAxiosError(err)) {
+        const apiErrors = JSON.stringify(err.response?.data?.errors ?? []);
+        throw new Error(`Cloudflare API request failed: ${err.message} ${apiErrors}`);
+      }
+
       throw err;
     }
   }

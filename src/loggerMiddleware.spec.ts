@@ -10,6 +10,16 @@ describe('LoggerMiddleware', () => {
     vi.restoreAllMocks();
   });
 
+  it('does not log the query string', () => {
+    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
+    const originalUrl = '/record/7/updateIpAddress?apiKey=record-key';
+
+    new LoggerMiddleware().use({ ...request, originalUrl } as any, response() as any, vi.fn());
+
+    expect(log.mock.calls[0][0]).toContain('/record/7/updateIpAddress?[REDACTED] - ');
+    expect(log.mock.calls[0][0]).not.toContain('record-key');
+  });
+
   it('logs the start, finish and close of a request under one request id', () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
     request.get.mockReturnValue('test-agent');
